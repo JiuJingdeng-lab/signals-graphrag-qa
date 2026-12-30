@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
     llm_model: str = "Qwen/Qwen2.5-7B-Instruct"
 
+    # Optional separate OpenAI-compatible provider for chat/extraction (e.g. DeepSeek official API).
+    # Falls back to SiliconFlow when left empty.
+    llm_api_key: str = ""
+    llm_base_url: str = ""
+
     # Neo4j
     neo4j_uri: str = "bolt://localhost:7687"
     neo4j_user: str = "neo4j"

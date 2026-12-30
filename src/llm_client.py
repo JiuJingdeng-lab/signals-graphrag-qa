@@ -41,6 +41,12 @@ class SiliconFlowClient:
             api_key=self.settings.siliconflow_api_key,
             base_url=self.settings.siliconflow_base_url,
         )
+        chat_api_key = self.settings.llm_api_key or self.settings.siliconflow_api_key
+        chat_base_url = self.settings.llm_base_url or self.settings.siliconflow_base_url
+        self._chat_openai = OpenAI(
+            api_key=chat_api_key,
+            base_url=chat_base_url,
+        )
         self._cache_dir = Path(self.settings.cache_dir)
         self._cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -95,7 +101,7 @@ class SiliconFlowClient:
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
 
-        resp = self._openai.chat.completions.create(**kwargs)
+        resp = self._chat_openai.chat.completions.create(**kwargs)
         content = resp.choices[0].message.content or ""
         self._write_cache("chat", key, {"content": content})
         return content
