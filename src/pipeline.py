@@ -11,7 +11,7 @@ from src.config import get_settings
 from src.graph.schema import load_alias_map
 from src.graph.store import GraphStore
 from src.llm_client import SiliconFlowClient
-from src.retrieval.bm25 import BM25Index
+from src.retrieval.bm25 import BM25Index, tokenize
 from src.retrieval.models import RetrievalResult
 from src.retrieval.retriever import Retriever
 from src.retrieval.vector_store import VectorStore
@@ -75,11 +75,31 @@ def graph_context(question):
             names = [r['name'] for r in session.run('MATCH (n:Entity) RETURN n.name AS name') if r['name']]
         terms = match_keywords(question, aliases, names)
         if not terms:
-            return []
+            return [], []
         result = store.query_subgraph(terms, max_hops=2, limit=20)
-        return result.splitlines() if result else []
+        ids = store.query_evidence_chunk_ids(terms, max_hops=2, limit=100)
+        return (result.splitlines() if result else []), ids
     finally:
         store.close()
+
+
+def expand_graph_citations(question, citations, evidence_ids, chunks, limit=3):
+    """Append actual evidence chunks; scores of zero denote graph-only additions."""
+    existing = {c.chunk_id for c in citations}
+    by_id = {c['chunk_id']: c for c in chunks}
+    words = set(tokenize(question))
+    candidates = []
+    for order, chunk_id in enumerate(dict.fromkeys(evidence_ids)):
+        chunk = by_id.get(chunk_id)
+        if not chunk or chunk_id in existing:
+            continue
+        tokens = set(tokenize(chunk['section'] + ' ' + chunk['text']))
+        relevance = len(words & tokens)
+        formula = int('$$' in chunk['text'] or bool(re.search(r'\$[^$]+\$', chunk['text'])))
+        candidates.append((-relevance, -formula, order, chunk))
+    candidates.sort(key=lambda x: x[:3])
+    additions = [RetrievalResult(chunk_id=c['chunk_id'], source=c['source'], section=c['section'], text=c['text'], score=0.0) for _, _, _, c in candidates[:limit]]
+    return list(citations) + additions
 
 
 def answer_question(question: str, mode: Mode = 'graphrag', top_k: int = 5) -> QAResponse:
@@ -92,7 +112,8 @@ def answer_question(question: str, mode: Mode = 'graphrag', top_k: int = 5) -> Q
     paths = []
     if mode == 'graphrag':
         try:
-            paths = graph_context(question)
+            paths, evidence_ids = graph_context(question)
+            citations = expand_graph_citations(question, citations, evidence_ids, load_chunks())
         except Exception as exc:
             log.warning('Neo4j graph unavailable; falling back to retrieval (%s)', type(exc).__name__)
     documents = '\n\n'.join(f'[{i}] {c.source} / {c.section}\n{c.text}' for i, c in enumerate(citations, 1)) or '无'

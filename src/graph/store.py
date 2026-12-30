@@ -4,6 +4,10 @@ from src.config import get_settings
 from .schema import normalize_entity
 
 
+def unique_path_lines(lines):
+    return list(dict.fromkeys(lines))
+
+
 class GraphStore:
     def __init__(self, alias_map, settings=None):
         settings = settings or get_settings()
@@ -43,17 +47,33 @@ class GraphStore:
         query = f'''MATCH (start:Entity)
         WHERE any(term IN $terms WHERE toLower(start.name) CONTAINS term OR term CONTAINS toLower(start.name))
         MATCH p=(start)-[*1..{max_hops}]-(other:Entity)
-        RETURN p LIMIT $limit'''
+        RETURN p LIMIT $scan_limit'''
         lines = []
         with self.driver.session() as session:
-            for record in session.run(query, terms=terms, limit=limit):
+            for record in session.run(query, terms=terms, scan_limit=limit * 20):
                 path = record['p']
                 parts = []
                 for rel in path.relationships:
                     sources = ', '.join(rel.get('sources', [])) or 'unknown'
                     parts.append(f'{rel.start_node["name"]} -[{rel.type}; source: {sources}]-> {rel.end_node["name"]}')
                 lines.append(' | '.join(parts))
-        return '\n'.join(lines)
+        return '\n'.join(unique_path_lines(lines)[:limit])
+
+    def query_evidence_chunk_ids(self, keywords, max_hops=2, limit=5):
+        if max_hops not in (1, 2) or limit <= 0:
+            raise ValueError('max_hops must be 1 or 2 and limit positive')
+        if isinstance(keywords, str):
+            keywords = keywords.split()
+        terms = list(dict.fromkeys(normalize_entity(k, self.alias_map).casefold() for k in keywords if k.strip()))
+        if not terms:
+            return []
+        query = '''MATCH (start:Entity)-[r]-(other:Entity)
+        WHERE toLower(start.name) IN $terms
+        UNWIND coalesce(r.chunk_ids, []) AS chunk_id
+        RETURN chunk_id, count(DISTINCT start) AS matches
+        ORDER BY matches DESC, chunk_id ASC LIMIT $limit'''
+        with self.driver.session() as session:
+            return [record['chunk_id'] for record in session.run(query, terms=terms, limit=limit)]
 
     def get_stats(self):
         with self.driver.session() as session:

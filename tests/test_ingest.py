@@ -43,3 +43,8 @@ def test_formula_block_is_not_split(tmp_path):
     chunks = [json.loads(line)['text'] for line in out.read_text(encoding='utf-8').splitlines()]
     assert any(formula in chunk for chunk in chunks)
     assert all(chunk.count('$$') % 2 == 0 for chunk in chunks)
+
+
+def test_center_removed_without_harming_inequalities():
+    from src.ingest.clean import clean_text
+    assert clean_text('<center>t < 0 且 t > -1</center>') == 't < 0 且 t > -1'

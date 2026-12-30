@@ -23,7 +23,7 @@ class Result:
     average_length: float = 0.0
 
 
-def run_pipeline(raw_dir: Path, manifest_path: Path, output_path: Path) -> Result:
+def run_pipeline(raw_dir: Path, manifest_path: Path, output_path: Path, *, force_sources=None) -> Result:
     raw_dir, manifest_path, output_path = map(Path, (raw_dir, manifest_path, output_path))
     old = load_manifest(manifest_path)
     previous = {}
@@ -48,7 +48,7 @@ def run_pipeline(raw_dir: Path, manifest_path: Path, output_path: Path) -> Resul
         cached = previous.get(source, [])
         expected = prior['chunk_ids'] if prior else []
         cache_valid = [c['chunk_id'] for c in cached] == expected and all(c['file_hash'] == digest for c in cached)
-        if prior and prior['file_hash'] == digest and cache_valid:
+        if prior and prior['file_hash'] == digest and cache_valid and source not in (force_sources or ()):
             log.info('%s: skipped (unchanged)', source)
             result.unchanged += 1
             generated = cached

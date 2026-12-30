@@ -47,3 +47,18 @@ def test_source_selection_is_exact_and_supports_sections():
     chunks = [{'source':'ch1/a.md','section':'One'}, {'source':'ch1/a.md','section':'Two'}, {'source':'ch10/a.md','section':'One'}]
     assert [c['section'] for c in select_chunks(chunks, 'ch1/a.md#Two,ch10')] == ['Two', 'One']
     assert len(list(select_chunks(chunks, 'ch1'))) == 2
+
+
+def test_graph_paths_deduplicated():
+    from src.graph.store import unique_path_lines
+    assert unique_path_lines(['A -> B', 'A -> B', 'B -> C']) == ['A -> B', 'B -> C']
+
+
+def test_graph_evidence_expansion_skips_existing_and_unknown(monkeypatch):
+    from src.pipeline import expand_graph_citations
+    from src.retrieval.models import RetrievalResult
+    existing = [RetrievalResult(chunk_id='old', source='a', section='s', text='existing', score=.7)]
+    chunks = [{'chunk_id':'old','source':'a','section':'s','text':'existing'}, {'chunk_id':'new','source':'b','section':'线性性质','text':'傅里叶线性 $$x+y$$'}, {'chunk_id':'other','source':'c','section':'other','text':'other'}]
+    result = expand_graph_citations('傅里叶线性', existing, ['old','missing','other','new','new'], chunks, limit=1)
+    assert [c.chunk_id for c in result] == ['old','new']
+    assert result[1].text == '傅里叶线性 $$x+y$$'

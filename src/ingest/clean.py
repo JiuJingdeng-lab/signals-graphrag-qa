@@ -2,7 +2,7 @@
 import re
 
 IMAGE = re.compile(r'!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)')
-TAGS = re.compile(r'</?(?:strong|em|br|p|div|span|img|a|font|code|b|i|u|s|del|sub|sup|small|pre|blockquote|ul|ol|li|table|thead|tbody|tr|th|td|h[1-6]|hr)\b(?:\s+[^<>]*?)?\s*/?>', re.I)
+TAGS = re.compile(r'</?(?:strong|em|br|p|div|center|span|img|a|font|code|b|i|u|s|del|sub|sup|small|pre|blockquote|ul|ol|li|table|thead|tbody|tr|th|td|h[1-6]|hr)\b(?:\s+[^<>]*?)?\s*/?>', re.I)
 
 
 def clean_text(text: str) -> str:
