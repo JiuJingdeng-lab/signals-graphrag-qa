@@ -1,0 +1,21 @@
+canonical,aliases
+Fourier Transform,FT|CTFT|Fourier transform|傅里叶变换|连续时间傅里叶变换
+Discrete-Time Fourier Transform,DTFT|离散时间傅里叶变换
+Fourier Series,FS|CTFS|Fourier series|傅里叶级数
+Discrete-Time Fourier Series,DTFS|离散时间傅里叶级数
+Laplace Transform,LT|Laplace transform|拉普拉斯变换
+Z-Transform,ZT|Z transform|z-transform|Z变换
+Region of Convergence,ROC|收敛域
+LTI System,Linear Time-Invariant System|LTI|线性时不变系统
+Impulse Response,unit impulse response|h(t)|h[n]|冲激响应|单位冲激响应
+Frequency Response,H(jω)|H(e^jω)|频率响应
+Transfer Function,System Function|H(s)|H(z)|系统函数|传递函数
+Convolution,convolution integral|convolution sum|卷积
+Causality,causal system|因果性|因果系统
+Stability,BIBO stability|BIBO stable|稳定性|有界输入有界输出稳定
+Pole,poles|极点
+Zero,zeros|零点
+Sampling Theorem,Nyquist-Shannon sampling theorem|Nyquist rate|采样定理|奈奎斯特采样定理
+Aliasing,频谱混叠|混叠
+Continuous-Time System,CT System|CT|连续时间系统
+Discrete-Time System,DT System|DT|离散时间系统

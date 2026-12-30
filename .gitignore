@@ -1,0 +1,21 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local data / caches / vector store
+cache/
+storage/
+data/raw/
+data/processed/
+*.log
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
