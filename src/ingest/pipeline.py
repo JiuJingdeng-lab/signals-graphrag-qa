@@ -9,7 +9,7 @@ from .chunker import chunk_document
 from .clean import clean_text
 from .manifest import file_hash, load_manifest, save_manifest
 
-log = logging.getLogger('stem-graphrag.ingest')
+log = logging.getLogger('signals-graphrag-qa.ingest')
 
 
 @dataclass

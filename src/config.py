@@ -47,4 +47,4 @@ def setup_logging(level: int = logging.INFO) -> logging.Logger:
         format="%(asctime)s | %(levelname)-7s | %(name)s | %(message)s",
         datefmt="%H:%M:%S",
     )
-    return logging.getLogger("stem-graphrag")
+    return logging.getLogger("signals-graphrag-qa")

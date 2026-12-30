@@ -1,5 +1,5 @@
 [project]
-name = "stem-formula-graphrag"
+name = "signals-graphrag-qa"
 version = "0.1.0"
 description = "Hybrid RAG + Knowledge Graph QA & evaluation pipeline for formula-dense STEM courses (MIT OCW 6.003 Signals & Systems)."
 requires-python = ">=3.11"

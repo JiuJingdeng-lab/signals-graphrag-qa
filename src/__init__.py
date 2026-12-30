@@ -1,1 +1,1 @@
-"""stem-formula-graphrag source package."""
+"""signals-graphrag-qa source package."""

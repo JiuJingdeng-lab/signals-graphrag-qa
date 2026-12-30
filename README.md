@@ -1,4 +1,4 @@
-# stem-formula-graphrag
+# signals-graphrag-qa
 
 面向公式密集型理工科课程（**Signals & Systems** / MIT OCW 6.003）的多源文档解析、知识图谱与混合检索（Hybrid RAG + GraphRAG）评测系统。
 
