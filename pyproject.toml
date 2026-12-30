@@ -1,7 +1,7 @@
 [project]
 name = "signals-graphrag-qa"
 version = "0.1.0"
-description = "Hybrid RAG + Knowledge Graph QA & evaluation pipeline for formula-dense STEM courses (MIT OCW 6.003 Signals & Systems)."
+description = "Hybrid RAG + Neo4j GraphRAG QA and evaluation pipeline for Signals & Systems course notes (AXYZdong/Signals-and-Systems)."
 requires-python = ">=3.11"
 dependencies = [
     "openai>=1.40.0",

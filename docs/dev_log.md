@@ -123,3 +123,31 @@
    ```cypher
    MATCH (n)-[r]->(m) RETURN n, r, m LIMIT 80
    ```
+
+---
+
+## 七、第 5 关：问答流水线、FastAPI 与 Streamlit UI
+
+- 新增 `src/pipeline.py`（支持 `vector_only` / `hybrid_rrf` / `hybrid_rerank` / `graphrag`，Neo4j 不可用时记录警告并自动降级为仅检索）、`src/api.py`（`/health`、`/query`、`/ingest`）、`ui/app.py`、`tests/test_api.py`。
+- 离线测试增至 **`16 passed`**。
+- 实测问题“傅里叶变换、拉普拉斯变换和线性性质之间有什么关系？”：
+  - `vector_only` 漏掉 `ch3/ch3.3.md` 傅里叶变换线性性质，老实拒答；
+  - `graphrag` 通过图谱补充了 `FT -> 线性`、`LT -> 线性`、`FT <-> LT` 跨章节线索，同时发现当时未将边关联的原文切块拉回上下文，且存在重复路径。
+
+---
+
+## 八、第 6 关：30 题评测、图谱引导切块补充与最终收尾
+
+### 1. 基线评测（`eval/baseline_results.json`，120 条，0 失败，`pytest` `18 passed`）
+- `vector_only`: Hit@5 `100.0%` | All-Sources@5 `83.3%` | Answer Accuracy `80.0%`（多跳 `50.0%`）| Abstain `100.0%`
+- `hybrid_rrf`: Hit@5 `100.0%` | All-Sources@5 `58.3%` | Answer Accuracy `73.3%`（多跳 `25.0%`）| Abstain `100.0%`
+- `hybrid_rerank`: Hit@5 `100.0%` | All-Sources@5 `83.3%` | Answer Accuracy `83.3%`（多跳 `50.0%`，符号 `100.0%`）| Abstain `100.0%`
+- `graphrag`: Hit@5 `100.0%` | All-Sources@5 `83.3%`（含图来源 `100.0%`）| Answer Accuracy `83.3%`（多跳 `50.0%`）| Abstain `100.0%`
+- 结论：无权重 RRF 易被中文 BM25 噪音拖累，`Rerank` 显著拉回；Baseline `graphrag` 指对了来源但没把对应切块送给 LLM，导致准确率未提升。
+
+### 2. 针对性修复与复测（`eval/improved_results.json`，`pytest` `22 passed`）
+1. **图谱引导切块补充 + 路径去重**：`graphrag` 从关键词直接关联边中补充最多 3 个尚未引用的真实切块（`score=0.0` 仅作标识）。
+2. **`<center>` 清洗修复**：`src/ingest/clean.py` 白名单加入 `center`，增量同步仅影响 `1` 个切块（`ch4/ch4.1.md`）。
+3. **Parseval 实体消歧**：`data/aliases.csv` 新增 `Parseval Identity` 映射，命中已有 chat 缓存重建图谱（0 新 HTTP 请求），Neo4j 节点从 `125` 合并至 **`123`**（关系保持 `105`）。
+4. **复测结果**：三个对照模式数字完全不变；`graphrag` Answer Accuracy **`83.3% → 86.7%`**，多跳题 **`50.0% → 62.5%`**，`M08` 由 `0 → 1`。
+5. **剩余局限**：`M07` 补入的是 `ch3/ch3.2.md` 总结块而非积分定义块（图证据排序待优化）；同模型（`deepseek-chat`）判分偏差待人工复核或独立判分模型验证。
